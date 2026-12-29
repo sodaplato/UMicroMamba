@@ -1,0 +1,95 @@
+experiment:
+  seed: 2024
+  test_subject: null
+  test_dataset: null  # null runs all folds, or choose casme2, samm or smic
+  seed_per_subject: true
+
+dataset:
+  name: megc
+  resize: 224
+  optical_flow: true
+
+emotion_classes:
+  - negative
+  - positive
+  - surprise
+
+model:
+  name: local_vssm
+  global_scan_branch: true
+  global_scan_type: window
+  global_scan_alpha: 1.2
+  global_scan_window_size: [7, 3, 2, 2]
+  patch_size: 4
+  in_chans: 3
+  num_classes: 3
+  depths: [2, 2, 13, 2]
+  dims: [96, 192, 384, 768]
+  ssm_d_state: 16
+  ssm_ratio: 2.0
+  ssm_dt_rank: auto
+  ssm_act_layer: silu
+  ssm_conv: 3
+  ssm_conv_bias: true
+  ssm_drop_rate: 0.0
+  ssm_simple_init: false
+  drop_path_rate: 0.1
+  patch_norm: true
+  norm_layer: LN
+  use_checkpoint: false
+  return_feats: false
+  hier_concat: false
+  symmetric_contrast_loss: true
+  cl_temperature: 1.2
+  emotion_ratio: 1.0
+  pre_relation: false
+  pre_uncertainty: false
+  pre_cross_alpha: 0.0
+  past_relation: true
+  past_uncertainty: true
+  past_cross_alpha: 0.9
+  directions:
+    - [r7, r7_column, r7_flip, r7_column_flip]
+    - [r3, r3_column, r3_flip, r3_column_flip]
+    - [r2, r2_column, r2_flip, r2_column_flip]
+    - [w2, w2_column, w2_flip, w2_column_flip]
+
+training:
+  epochs: 150
+  batch_size: 16
+  device: "cuda:0"
+  num_workers: 16
+  amp: false
+  memory_format: contiguous
+  print_loss_interval: null
+  validation_interval: 1
+  weights_name: checkpoints/megc
+
+optimizer:
+  name: adam
+  lr: 0.0001
+  weight_decay: 0.0001
+
+scheduler:
+  name: cosine_annealing
+  T_max: 250
+  eta_min: 0.00001
+
+criterion:
+  name: cross_entropy
+  weight: null
+
+metrics:
+  - name: multiclass_f1
+    average: macro
+
+transforms:
+  train_spatial: check_nan
+  test_spatial: check_nan
+
+validator:
+  selection_metric: uf1
+  early_stop_on_perfect: true
+  gamma: 0.1
+  self_loss: true
+  verbose: true
